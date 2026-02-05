@@ -2675,7 +2675,7 @@ public class SubversionSCM extends SCM {
     private void disableProject(@NonNull AbstractProject project, @NonNull TaskListener listener)
             throws IOException {
         if (project.supportsMakeDisabled()) {
-            project.makeDisabled(true);
+            // project.makeDisabled(true);
             listener.getLogger().println(Messages.SubversionSCM_disableProject_disabled());
         } else {
             listener.getLogger().println(Messages.SubversionSCM_disableProject_unsupported());
