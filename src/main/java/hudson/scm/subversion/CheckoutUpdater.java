@@ -63,7 +63,7 @@ public class CheckoutUpdater extends WorkspaceUpdater {
     private static final long serialVersionUID = -3502075714024708011L;
 
     private static final FastDateFormat fmt = FastDateFormat.getInstance("''yyyy-MM-dd'T'HH:mm:ss.SSS Z''");
-    
+
     @DataBoundConstructor
     public CheckoutUpdater() {}
 
@@ -94,6 +94,14 @@ public class CheckoutUpdater extends WorkspaceUpdater {
         public List<External> perform() throws IOException, InterruptedException {
             final SVNUpdateClient svnuc = clientManager.getUpdateClient();
             final List<External> externals = new ArrayList<>(); // store discovered externals to here
+
+            File workspaceDir = new File(ws, location.getLocalDir()).getCanonicalFile();
+            File wsDotDir = new File(ws, ".svn").getCanonicalFile();
+            if (wsDotDir.exists()) {
+                listener.error("CC: disable svn checkout while workspace exists: " + workspaceDir + ", remove or cleanup the workspace first.");
+                throw (InterruptedException) new InterruptedException()
+                        .initCause(new IOException("Workspace already exists: " + workspaceDir));
+            }
 
             listener.getLogger().println("Cleaning local Directory " + location.getLocalDir());
             Util.deleteContentsRecursive(new File(ws, location.getLocalDir()));
